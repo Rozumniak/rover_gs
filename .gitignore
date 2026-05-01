@@ -1,0 +1,17 @@
+# Виртуальное окружение
+.venv/
+venv/
+
+# Карты
+web/maps/
+maps/
+
+# Кэш Python
+__pycache__/
+*.pyc
+
+# Настройки IDE (PyCharm)
+.idea/
+
+# Локальные переменные окружения
+#.env

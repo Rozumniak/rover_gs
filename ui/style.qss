@@ -1,0 +1,217 @@
+/* ── Base ─────────────────────────────────────────────────── */
+QMainWindow, QDialog {
+    background-color: #13141f;
+}
+
+QWidget {
+    background-color: #13141f;
+    color: #dde1f0;
+    font-family: "Segoe UI", "Inter", Arial, sans-serif;
+    font-size: 12px;
+}
+
+/* ── GroupBox ─────────────────────────────────────────────── */
+QGroupBox {
+    background-color: #1a1c2e;
+    border: 1px solid #252840;
+    border-radius: 8px;
+    margin-top: 14px;
+    padding: 10px 6px 6px 6px;
+    color: #4a5280;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 10px;
+    top: 1px;
+    padding: 0 5px;
+    color: #4a5280;
+    background-color: #13141f;
+    border-radius: 3px;
+}
+
+/* ── Buttons ──────────────────────────────────────────────── */
+QPushButton {
+    background-color: #1e2035;
+    color: #c8cfe8;
+    border: 1px solid #2e3250;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-weight: 600;
+}
+
+QPushButton:hover {
+    background-color: #272a47;
+    border-color: #414880;
+    color: #e8ecff;
+}
+
+QPushButton:pressed {
+    background-color: #13141f;
+}
+
+QPushButton:disabled {
+    color: #3a3e5a;
+    border-color: #1e2035;
+    background-color: #171828;
+}
+
+/* ── ComboBox ─────────────────────────────────────────────── */
+QComboBox {
+    background-color: #1e2035;
+    color: #c8cfe8;
+    border: 1px solid #2e3250;
+    border-radius: 6px;
+    padding: 5px 8px;
+    min-height: 22px;
+}
+
+QComboBox:hover {
+    border-color: #414880;
+}
+
+QComboBox::drop-down {
+    border: none;
+    width: 20px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #1a1c2e;
+    color: #c8cfe8;
+    border: 1px solid #2e3250;
+    selection-background-color: #2e3464;
+    outline: none;
+}
+
+/* ── Table ────────────────────────────────────────────────── */
+QTableWidget {
+    background-color: #13141f;
+    color: #c8cfe8;
+    border: 1px solid #252840;
+    border-radius: 6px;
+    gridline-color: #1e2035;
+    alternate-background-color: #171828;
+    selection-background-color: #2a2e50;
+}
+
+QTableWidget::item {
+    padding: 3px 6px;
+    border: none;
+}
+
+QTableWidget::item:selected {
+    background-color: #2a2e50;
+    color: #e8ecff;
+}
+
+QHeaderView {
+    background-color: transparent;
+}
+
+QHeaderView::section {
+    background-color: #1a1c2e;
+    color: #5c6480;
+    border: none;
+    border-bottom: 1px solid #252840;
+    border-right: 1px solid #252840;
+    padding: 4px 8px;
+    font-weight: bold;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+QHeaderView::section:last {
+    border-right: none;
+}
+
+/* ── ScrollBars ───────────────────────────────────────────── */
+QScrollBar:vertical {
+    background: #13141f;
+    width: 7px;
+    border-radius: 3px;
+    margin: 0;
+}
+
+QScrollBar::handle:vertical {
+    background: #2e3464;
+    border-radius: 3px;
+    min-height: 20px;
+}
+
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: none; }
+
+QScrollBar:horizontal {
+    background: #13141f;
+    height: 7px;
+    border-radius: 3px;
+}
+
+QScrollBar::handle:horizontal {
+    background: #2e3464;
+    border-radius: 3px;
+}
+
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }
+
+/* ── Splitter ─────────────────────────────────────────────── */
+QSplitter::handle {
+    background-color: #252840;
+}
+
+QSplitter::handle:horizontal { width: 2px; }
+QSplitter::handle:vertical   { height: 2px; }
+
+/* ── Labels ───────────────────────────────────────────────── */
+QLabel {
+    color: #c8cfe8;
+    background: transparent;
+}
+
+/* ── MessageBox ───────────────────────────────────────────── */
+QMessageBox {
+    background-color: #1a1c2e;
+}
+
+QMessageBox QLabel {
+    color: #c8cfe8;
+}
+
+QMessageBox QPushButton {
+    min-width: 100px;
+    padding: 6px 16px;
+}
+
+/* ── ProgressBar (global) ─────────────────────────────────── */
+QProgressBar {
+    background-color: #1e2035;
+    border: 1px solid #252840;
+    border-radius: 4px;
+    text-align: center;
+    color: #c8cfe8;
+}
+
+QProgressBar::chunk {
+    background-color: #4ade80;
+    border-radius: 3px;
+}
+
+/* ── Tooltip ──────────────────────────────────────────────── */
+QToolTip {
+    background-color: #1a1c2e;
+    color: #c8cfe8;
+    border: 1px solid #2e3250;
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+/* ── Graphics View (LiDAR) ────────────────────────────────── */
+QGraphicsView {
+    border: 1px solid #252840;
+    border-radius: 6px;
+    background-color: #0e0f1a;
+}

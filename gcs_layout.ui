@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1280</width>
+    <height>800</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Rover Ground Control Station</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QHBoxLayout" name="horizontalLayout_main">
+    <item>
+     <widget class="QSplitter" name="splitter_main">
+      <property name="orientation">
+       <enum>Qt::Horizontal</enum>
+      </property>
+
+      <!-- ── Left panel ─────────────────────────────────── -->
+      <widget class="QWidget" name="left_panel_widget" native="true">
+       <property name="maximumSize">
+        <size><width>400</width><height>16777215</height></size>
+       </property>
+       <layout class="QVBoxLayout" name="verticalLayout_left">
+
+        <item>
+         <widget class="QGroupBox" name="group_connection">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+            <horstretch>0</horstretch><verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="title"><string>Connection (MAVLink)</string></property>
+          <layout class="QVBoxLayout" name="verticalLayout_conn">
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_ports">
+             <item>
+              <widget class="QComboBox" name="combo_connection_type">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>1</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <item><property name="text"><string>UDP (Video Link)</string></property></item>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btn_refresh_ports">
+               <property name="maximumSize"><size><width>35</width><height>16777215</height></size></property>
+               <property name="text"><string>🔄</string></property>
+               <property name="toolTip"><string>Refresh port list</string></property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QPushButton" name="btn_connect">
+             <property name="text"><string>Connect</string></property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+
+        <item>
+         <widget class="QGroupBox" name="group_video">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <horstretch>0</horstretch><verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="title"><string>Rover Camera</string></property>
+          <layout class="QVBoxLayout" name="verticalLayout_video">
+           <item>
+            <widget class="QLabel" name="label_video_stream">
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+               <horstretch>0</horstretch><verstretch>0</verstretch>
+              </sizepolicy>
+             </property>
+             <property name="styleSheet"><string>background-color: black; color: white;</string></property>
+             <property name="text"><string>No Signal</string></property>
+             <property name="alignment"><set>Qt::AlignCenter</set></property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+
+        <item>
+         <widget class="QGroupBox" name="group_telemetry">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
+            <horstretch>0</horstretch><verstretch>1</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="title"><string>Telemetry</string></property>
+          <layout class="QVBoxLayout" name="verticalLayout_telemetry">
+          </layout>
+         </widget>
+        </item>
+
+       </layout>
+      </widget>
+
+      <!-- ── Right panel ────────────────────────────────── -->
+      <widget class="QSplitter" name="splitter_right">
+       <property name="orientation"><enum>Qt::Vertical</enum></property>
+
+       <!-- Map (top) -->
+       <widget class="QWidget" name="widget_map_container" native="true">
+        <property name="minimumSize"><size><width>600</width><height>300</height></size></property>
+        <layout class="QVBoxLayout" name="verticalLayout_map">
+         <item>
+          <widget class="QLabel" name="label_map_placeholder">
+           <property name="text"><string>Map Container</string></property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+
+       <!-- Mission Waypoints (bottom) -->
+       <widget class="QWidget" name="widget_waypoints_panel" native="true">
+        <property name="minimumSize"><size><width>0</width><height>200</height></size></property>
+        <property name="maximumSize"><size><width>16777215</width><height>320</height></size></property>
+        <layout class="QVBoxLayout" name="verticalLayout_waypoints_outer">
+         <property name="spacing"><number>0</number></property>
+         <property name="leftMargin"><number>4</number></property>
+         <property name="topMargin"><number>4</number></property>
+         <property name="rightMargin"><number>4</number></property>
+         <property name="bottomMargin"><number>4</number></property>
+         <item>
+          <widget class="QGroupBox" name="group_waypoints">
+           <property name="title"><string>Mission Waypoints</string></property>
+           <layout class="QVBoxLayout" name="verticalLayout_wp">
+            <item>
+             <widget class="QTableWidget" name="table_waypoints">
+              <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+              <property name="selectionMode"><enum>QAbstractItemView::SingleSelection</enum></property>
+              <property name="dragEnabled"><bool>true</bool></property>
+              <property name="dragDropMode"><enum>QAbstractItemView::InternalMove</enum></property>
+              <property name="defaultDropAction"><enum>Qt::MoveAction</enum></property>
+              <property name="dragDropOverwriteMode"><bool>false</bool></property>
+              <column><property name="text"><string>Latitude</string></property></column>
+              <column><property name="text"><string>Longitude</string></property></column>
+              <column><property name="text"><string></string></property></column>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+
+      </widget>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="LEAFLET_CSS_PATH" />
+    <script src="LEAFLET_JS_PATH"></script>
+    <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+    <style>
+        body {padding: 0; margin: 0;} #map {height: 100vh; width: 100vw;}
+        .wp-base { color: white; border-radius: 50%; text-align: center; line-height: 24px; font-weight: bold; font-size: 14px; font-family: Arial, sans-serif; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        .wp-start { background-color: #2ecc71; } .wp-mid { background-color: #f39c12; } .wp-end { background-color: #e74c3c; font-size: 12px; }
+        .delete-btn { background-color: #ff4d4d; color: white; border: none; padding: 6px 10px; width: 100%; margin-bottom: 5px; cursor: pointer; border-radius: 4px; }
+        .clear-all-btn { background-color: #34495e; color: white; border: none; padding: 6px 10px; width: 100%; cursor: pointer; border-radius: 4px;}
+        .goto-btn { background-color: #9b59b6; color: white; border: none; padding: 6px 10px; width: 100%; cursor: pointer; border-radius: 4px; font-weight: bold; }
+        .goto-btn:hover { background-color: #8e44ad; }
+        .target-icon { font-size: 26px; text-align: center; line-height: 26px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .cancel-btn { background-color: #e67e22; color: white; border: none; padding: 6px 10px; width: 100%; cursor: pointer; border-radius: 4px; font-weight: bold; }
+        .cancel-btn:hover { background-color: #d35400; }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <script>
+        var southWest = L.latLng(VAR_LAT_MIN, VAR_LON_MIN);
+        var northEast = L.latLng(VAR_LAT_MAX, VAR_LON_MAX);
+        var offlineBounds = L.latLngBounds(southWest, northEast);
+
+        var map = L.map('map', {
+            maxBounds: offlineBounds,
+            maxBoundsViscosity: 1.0,
+            minZoom: VAR_MIN_ZOOM,
+            maxZoom: 23
+        }).setView([VAR_CENTER_LAT, VAR_CENTER_LON], VAR_MIN_ZOOM + 1);
+
+        L.tileLayer('maps/{z}/{x}/{y}.png', {
+            maxZoom: 23,
+            maxNativeZoom: 19
+        }).addTo(map);
+
+        var backend;
+        new QWebChannel(qt.webChannelTransport, function (channel) {
+            backend = channel.objects.backend;
+        });
+
+        var missionPoints = [];
+        var flightPath = L.polyline([], {color: '#f1c40f', weight: 4, opacity: 0.8}).addTo(map);
+        var targetMarker = null;
+
+        // ── Rover marker ──────────────────────────────────────────
+        var roverMarker = null;
+        var _roverHeading = 0;
+
+        var _roverSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 42 42">
+            <circle cx="21" cy="21" r="19" fill="none" stroke="#27ae60" stroke-width="1.5" opacity="0.45"/>
+            <circle cx="21" cy="21" r="15" fill="#27ae60" stroke="white" stroke-width="2.5"/>
+            <path d="M21 7 L29 31 L21 25 L13 31 Z" fill="white"/>
+        </svg>`;
+
+        function _roverIcon(heading) {
+            return L.divIcon({
+                className: '',
+                html: '<div style="width:42px;height:42px;transform:rotate(' + heading + 'deg);filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5))">' + _roverSvg + '</div>',
+                iconSize: [42, 42],
+                iconAnchor: [21, 21]
+            });
+        }
+
+        function updateRoverPosition(lat, lon, heading) {
+            _roverHeading = heading;
+            if (roverMarker === null) {
+                roverMarker = L.marker([lat, lon], {
+                    icon: _roverIcon(heading),
+                    zIndexOffset: 1000,
+                    interactive: false
+                }).addTo(map);
+            } else {
+                roverMarker.setLatLng([lat, lon]);
+                roverMarker.setIcon(_roverIcon(heading));
+            }
+        }
+
+        function hideRoverMarker() {
+            if (roverMarker !== null) {
+                map.removeLayer(roverMarker);
+                roverMarker = null;
+            }
+        }
+
+        function centerOnRover() {
+            if (roverMarker !== null) {
+                map.setView(roverMarker.getLatLng(), Math.max(map.getZoom(), 17));
+            }
+        }
+        // ─────────────────────────────────────────────────────────
+
+        function renderMission() {
+            var latlngs = [];
+            for (var i = 0; i < missionPoints.length; i++) {
+                var wp = missionPoints[i]; latlngs.push([wp.lat, wp.lon]);
+                var cssClass = 'wp-base wp-mid'; var htmlContent = (i + 1).toString();
+                if (i === 0) cssClass = 'wp-base wp-start';
+                else if (i === missionPoints.length - 1) { cssClass = 'wp-base wp-end'; htmlContent = '🏁'; }
+                wp.marker.setIcon(L.divIcon({className: cssClass, html: htmlContent, iconSize: [28, 28], iconAnchor: [14, 14]}));
+            }
+            flightPath.setLatLngs(latlngs);
+        }
+
+        function triggerDelete(wpId) { map.closePopup(); var index = missionPoints.findIndex(wp => wp.id === wpId); if (index > -1) { map.removeLayer(missionPoints[index].marker); missionPoints.splice(index, 1); renderMission(); if (backend) backend.remove_waypoint(wpId); } }
+        function triggerDeleteAll() { map.closePopup(); missionPoints.forEach(wp => map.removeLayer(wp.marker)); missionPoints = []; renderMission(); if (backend) backend.clear_all_waypoints(); }
+        function removeWaypointFromPython(wpId) { var index = missionPoints.findIndex(wp => wp.id === wpId); if (index > -1) { map.removeLayer(missionPoints[index].marker); missionPoints.splice(index, 1); renderMission(); } }
+
+        function updateWaypointFromPython(wpId, lat, lon) {
+            var index = missionPoints.findIndex(wp => wp.id === wpId);
+            if (index > -1) {
+                missionPoints[index].lat = lat;
+                missionPoints[index].lon = lon;
+                missionPoints[index].marker.setLatLng([lat, lon]);
+                renderMission();
+            }
+        }
+
+        function reorderWaypointsFromPython(orderedIds) { var newMissionPoints = []; for (var i = 0; i < orderedIds.length; i++) { var wp = missionPoints.find(w => w.id === orderedIds[i]); if (wp) newMissionPoints.push(wp); } missionPoints = newMissionPoints; renderMission(); }
+
+        function loadMissionFromPython(wps) {
+            // Clear existing markers and data
+            missionPoints.forEach(function(wp) { map.removeLayer(wp.marker); });
+            missionPoints = [];
+            flightPath.setLatLngs([]);
+
+            wps.forEach(function(wp) {
+                var currentId = wp.id;
+                var marker = L.marker([wp.lat, wp.lon], {draggable: true}).addTo(map);
+                var popupContent = '<button class="delete-btn" onclick="triggerDelete(\'' + currentId + '\')">❌ Удалить точку</button>' +
+                                   '<button class="clear-all-btn" onclick="triggerDeleteAll()">🗑 Удалить всё</button>';
+                marker.bindPopup(popupContent, {offset: [0, -10]});
+                marker.on('contextmenu', function(e) { marker.openPopup(); });
+                marker.on('dragend', function(e) {
+                    var newPos = e.target.getLatLng();
+                    var index = missionPoints.findIndex(function(w) { return w.id === currentId; });
+                    if (index > -1) {
+                        missionPoints[index].lat = newPos.lat;
+                        missionPoints[index].lon = newPos.lng;
+                        renderMission();
+                        if (backend) backend.update_waypoint_coords(currentId, newPos.lat, newPos.lng);
+                    }
+                });
+                missionPoints.push({id: currentId, lat: wp.lat, lon: wp.lon, marker: marker});
+            });
+
+            renderMission();
+
+            if (missionPoints.length > 0) {
+                var group = L.featureGroup(missionPoints.map(function(wp) { return wp.marker; }));
+                map.fitBounds(group.getBounds().pad(0.25));
+            }
+        }
+
+        function triggerGoTo(lat, lon) {
+            map.closePopup();
+            if (backend) { backend.go_to_location(lat, lon); }
+        }
+
+        function setTargetMarker(lat, lon) {
+            if (targetMarker) { map.removeLayer(targetMarker); }
+            var targetIcon = L.divIcon({ className: 'target-icon', html: '🎯', iconSize: [26, 26], iconAnchor: [13, 13] });
+            targetMarker = L.marker([lat, lon], {icon: targetIcon}).addTo(map);
+            var popupContent = `<button class="cancel-btn" onclick="triggerCancelTarget()">🛑 Стоп (Режим Hold)</button>`;
+            targetMarker.bindPopup(popupContent, {offset: [0, -10]});
+            targetMarker.on('contextmenu', function(e) { targetMarker.openPopup(); });
+        }
+
+        function removeTargetMarker() {
+            if (targetMarker) { map.removeLayer(targetMarker); targetMarker = null; }
+        }
+
+        function triggerCancelTarget() {
+            map.closePopup();
+            if (backend) { backend.cancel_target(); }
+        }
+
+        map.on('click', function(e) {
+            var lat = e.latlng.lat; var lon = e.latlng.lng; var currentId = 'wp_' + Date.now();
+            var newMarker = L.marker([lat, lon], {draggable: true}).addTo(map);
+            var popupContent = `<button class="delete-btn" onclick="triggerDelete('${currentId}')">❌ Удалить точку</button><button class="clear-all-btn" onclick="triggerDeleteAll()">🗑 Удалить всё</button>`;
+            newMarker.bindPopup(popupContent, {offset: [0, -10]}); newMarker.on('contextmenu', function(e) { newMarker.openPopup(); });
+            newMarker.on('dragend', function(e) {
+                var newPos = e.target.getLatLng();
+                var index = missionPoints.findIndex(wp => wp.id === currentId);
+                if (index > -1) {
+                    missionPoints[index].lat = newPos.lat; missionPoints[index].lon = newPos.lng;
+                    renderMission();
+                    if (backend) { backend.update_waypoint_coords(currentId, newPos.lat, newPos.lng); }
+                }
+            });
+            missionPoints.push({ id: currentId, lat: lat, lon: lon, marker: newMarker });
+            renderMission();
+            if (backend) backend.add_waypoint(lat, lon, currentId);
+        });
+
+        var mapContextMenu = L.popup();
+        map.on('contextmenu', function(e) {
+            var lat = e.latlng.lat; var lon = e.latlng.lng;
+            var content = `<button class="goto-btn" onclick="triggerGoTo(${lat}, ${lon})">🚀 Ехать сюда</button>`;
+            mapContextMenu.setLatLng(e.latlng).setContent(content).openOn(map);
+        });
+
+    </script>
+</body>
+</html>
