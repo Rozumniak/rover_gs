@@ -227,6 +227,9 @@ class GroundControlStation(QMainWindow):
 
         self.video_label = _VideoLabel("No Signal")
         self.video_label.setAlignment(Qt.AlignCenter)
+
+        self.video_label.setScaledContents(True)
+
         self.video_label.setStyleSheet("background-color: black; color: white; font-size: 14px;")
         layout.addWidget(self.video_label)
         self.ui.label_video_stream = self.video_label
@@ -250,12 +253,23 @@ class GroundControlStation(QMainWindow):
 
     def _on_video_frame(self, image: QImage):
         pixmap = QPixmap.fromImage(image)
-        self.video_label.setPixmap(
-            pixmap.scaled(self.video_label.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)
-        )
-        self.video_label.setText("")
-        self._fullscreen_overlay.update_frame(pixmap)
+        # self.video_label.setPixmap(
+        #     pixmap.scaled(self.video_label.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        # )
+        # self.video_label.setText("")
+        # self._fullscreen_overlay.update_frame(pixmap)
 
+        # if self._fullscreen_overlay.isVisible():
+        #     self._fullscreen_overlay.update_frame(pixmap)
+        # else:
+        #     self.video_label.setPixmap(
+        #         pixmap.scaled(self.video_label.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        #     )
+        if self._fullscreen_overlay.isVisible():
+            self._fullscreen_overlay.update_frame(pixmap)
+        else:
+            self.video_label.setPixmap(pixmap)
+            self.video_label.setText("")
     def _on_stream_lost(self):
         self.video_label.setPixmap(QPixmap())
         self.video_label.setText("No Signal")

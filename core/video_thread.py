@@ -36,12 +36,21 @@ class VideoThread(QThread):
     # ── Pipeline ──────────────────────────────────────────────
 
     def _run_pipeline(self):
+        # desc = (
+        #     f'rtspsrc location="{self._url}" latency=0 buffer-mode=0 tcp-timeout=0 '
+        #     '! rtph265depay '
+        #     '! h265parse '
+        #     '! avdec_h265 '
+        #     '! videoconvert '
+        #     f'! video/x-raw,format=RGB,width={self._width},height={self._height} '
+        #     '! appsink name=sink sync=false max-buffers=1 drop=true'
+        # )
         desc = (
-            f'rtspsrc location="{self._url}" latency=0 drop-on-latency=true '
+            f'rtspsrc location="{self._url}" latency=0 buffer-mode=0 drop-on-latency=true '
+            'protocols=udp tcp-timeout=5000000 '
             '! decodebin '
             '! videoconvert '
-            '! videoscale '
-            f'! video/x-raw,format=RGB,width={self._width},height={self._height} '
+            '! video/x-raw,format=RGB '
             '! appsink name=sink sync=false max-buffers=1 drop=true'
         )
         try:
